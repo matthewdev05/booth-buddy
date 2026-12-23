@@ -9,7 +9,7 @@ import { fakeRes, fakeRedis, installFakeFetch, claudeReply } from "./helpers.js"
 process.env.ACCESS_CODE = "ATX26";
 process.env.KV_REST_API_URL = "https://fake-redis";
 process.env.KV_REST_API_TOKEN = "test-token";
-const { default: organize } = await import("../api/organize.js");
+const { default: organize, cleanContact } = await import("../api/organize.js");
 
 const GOOD_JSON = '{"name":"Maya","company":"Capital One","role":"Recruiter","points":["Apps open in January"],"next":"Connect on LinkedIn","linkedin":"Hi Maya, great meeting you at AfroTech!"}';
 const USER = "aaaaaaaa-1111-2222-3333-444444444444";
@@ -92,4 +92,27 @@ test("counts the note but not the user when the device ID looks wrong", async ()
   await send({ notes: "Met Maya", code: "ATX26", uid: "<script>" });
   assert.equal(redis.values["bb:notes"], 1);
   assert.equal(redis.sets["bb:users"], undefined);
+});
+
+test("returns 502 when the AI reply has broken JSON", async () => {
+  installFakeFetch({ redis, aiReply: claudeReply('{"name": "Maya", "company": }') });
+  const res = await send({ notes: "Met Maya", code: "ATX26" });
+  assert.equal(res.statusCode, 502);
+  assert.equal(res.body.error, "AI reply wasn't valid JSON");
+});
+
+test("fills in missing fields and drops bad key points", () => {
+  const c = cleanContact({ name: "  Maya ", points: ["Apps open soon", 42, "", "Ask about Houston", "Three", "Four"] });
+  assert.equal(c.name, "Maya");
+  assert.equal(c.company, "");
+  assert.deepEqual(c.points, ["Apps open soon", "Ask about Houston", "Three", "Four"]);
+  assert.equal(c.linkedin, "");
+});
+
+test("shortens a LinkedIn note that is too long, at a word boundary", () => {
+  const long = "Hi Maya, great meeting you at AfroTech! ".repeat(10);
+  const c = cleanContact({ linkedin: long });
+  assert.ok(c.linkedin.length <= 280);
+  assert.ok(c.linkedin.endsWith("…"));
+  assert.ok(!c.linkedin.includes("  "));
 });
