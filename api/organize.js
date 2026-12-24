@@ -69,7 +69,13 @@ Use "" for anything the notes don't say. Never invent names or facts.
     if (start === -1 || end === -1) {
       return res.status(502).json({ error: "AI reply had no JSON" });
     }
-    const contact = JSON.parse(text.slice(start, end + 1));
+    let raw;
+    try {
+      raw = JSON.parse(text.slice(start, end + 1));
+    } catch {
+      return res.status(502).json({ error: "AI reply wasn't valid JSON" });
+    }
+    const contact = cleanContact(raw);
 
     // Count anonymous users and notes for the stats page.
     await countUsage(req.body?.uid);
@@ -78,4 +84,33 @@ Use "" for anything the notes don't say. Never invent names or facts.
   } catch (err) {
     return res.status(500).json({ error: "Something went wrong: " + err.message });
   }
+}
+
+// The AI usually follows the shape we ask for, but not always. Make sure the page
+// always gets plain strings, at most 4 key points, and a LinkedIn note that fits
+// LinkedIn's connection-note limit.
+const LINKEDIN_MAX = 280;
+
+export function cleanContact(raw) {
+  const str = (v) => (typeof v === "string" ? v.trim() : "");
+  const points = (Array.isArray(raw?.points) ? raw.points : [])
+    .map(str)
+    .filter(Boolean)
+    .slice(0, 4);
+
+  let linkedin = str(raw?.linkedin);
+  if (linkedin.length > LINKEDIN_MAX) {
+    const cut = linkedin.slice(0, LINKEDIN_MAX - 1);
+    const lastSpace = cut.lastIndexOf(" ");
+    linkedin = (lastSpace > 200 ? cut.slice(0, lastSpace) : cut) + "…";
+  }
+
+  return {
+    name: str(raw?.name),
+    company: str(raw?.company),
+    role: str(raw?.role),
+    points,
+    next: str(raw?.next),
+    linkedin,
+  };
 }
