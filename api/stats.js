@@ -3,9 +3,10 @@
 // Open: https://YOUR-APP.vercel.app/api/stats?key=YOUR_STATS_KEY
 
 import { hasDatabase, redis, today } from "../lib/redis.js";
+import { sameSecret } from "../lib/secrets.js";
 
 export default async function handler(req, res) {
-  if (!process.env.STATS_KEY || req.query?.key !== process.env.STATS_KEY) {
+  if (!sameSecret(req.query?.key, process.env.STATS_KEY)) {
     return res.status(401).json({ error: "Not allowed" });
   }
   if (!hasDatabase) {

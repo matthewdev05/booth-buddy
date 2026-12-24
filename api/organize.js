@@ -1,5 +1,6 @@
 // api/organize.js
 import { countUsage } from "../lib/redis.js";
+import { sameSecret } from "../lib/secrets.js";
 // A Vercel serverless function. It runs on Vercel's servers, not in the browser,
 // so your API key stays secret. The web page sends your notes here, this file
 // asks Claude to organize them, and sends back clean JSON.
@@ -11,7 +12,7 @@ export default async function handler(req, res) {
 
   // Only people with the access code can use the AI (protects my API credit).
   const code = (req.body?.code || "").trim().toUpperCase();
-  if (process.env.ACCESS_CODE && code !== process.env.ACCESS_CODE.trim().toUpperCase()) {
+  if (process.env.ACCESS_CODE && !sameSecret(code, process.env.ACCESS_CODE.trim().toUpperCase())) {
     return res.status(401).json({ error: "Wrong access code" });
   }
 
