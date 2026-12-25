@@ -5,7 +5,7 @@ import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { fakeRes, fakeRedis, installFakeFetch, claudeReply } from "./helpers.js";
 
-process.env.ACCESS_CODE = "ATX26";
+process.env.ACCESS_CODE = "TEST-CODE";
 process.env.STATS_KEY = "test-stats-key";
 process.env.KV_REST_API_URL = "https://fake-redis";
 process.env.KV_REST_API_TOKEN = "test-token";
@@ -23,7 +23,7 @@ afterEach(() => { Date.now = realNow; });
 // Save one note from a device at a given time (Houston days are counted in Central time).
 async function noteAt(iso, uid) {
   Date.now = () => Date.parse(iso);
-  await organize({ method: "POST", body: { notes: "x", code: "ATX26", uid } }, fakeRes());
+  await organize({ method: "POST", body: { notes: "x", code: "TEST-CODE", uid } }, fakeRes());
 }
 
 async function getStats(key) {

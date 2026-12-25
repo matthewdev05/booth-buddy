@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { fakeRes, fakeRedis, installFakeFetch, claudeReply } from "./helpers.js";
 
 // Environment must be set before the code under test is imported.
-process.env.ACCESS_CODE = "ATX26";
+process.env.ACCESS_CODE = "TEST-CODE";
 process.env.KV_REST_API_URL = "https://fake-redis";
 process.env.KV_REST_API_TOKEN = "test-token";
 const { default: organize } = await import("../api/organize.js");
@@ -45,18 +45,18 @@ test("rejects a wrong access code without calling the AI", async () => {
 });
 
 test("accepts the access code in any case, with extra spaces", async () => {
-  const res = await send({ notes: "Met Maya", code: "  atx26 " });
+  const res = await send({ notes: "Met Maya", code: "  test-code " });
   assert.equal(res.statusCode, 200);
 });
 
 test("rejects empty notes", async () => {
-  const res = await send({ notes: "   ", code: "ATX26" });
+  const res = await send({ notes: "   ", code: "TEST-CODE" });
   assert.equal(res.statusCode, 400);
   assert.equal(calls.ai, 0);
 });
 
 test("returns the contact parsed from the AI reply, ignoring text around the JSON", async () => {
-  const res = await send({ notes: "Met Maya at Capital One", code: "ATX26" });
+  const res = await send({ notes: "Met Maya at Capital One", code: "TEST-CODE" });
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.company, "Capital One");
   assert.equal(res.body.name, "Maya");
@@ -65,20 +65,20 @@ test("returns the contact parsed from the AI reply, ignoring text around the JSO
 
 test("returns 502 when the AI reply has no JSON", async () => {
   installFakeFetch({ redis, aiReply: claudeReply("Sorry, I can't help with that.") });
-  const res = await send({ notes: "Met Maya", code: "ATX26" });
+  const res = await send({ notes: "Met Maya", code: "TEST-CODE" });
   assert.equal(res.statusCode, 502);
 });
 
 test("returns 502 with the AI's message when the AI request fails", async () => {
   installFakeFetch({ redis, aiStatus: 529, aiReply: { error: { message: "Overloaded" } } });
-  const res = await send({ notes: "Met Maya", code: "ATX26" });
+  const res = await send({ notes: "Met Maya", code: "TEST-CODE" });
   assert.equal(res.statusCode, 502);
   assert.equal(res.body.error, "Overloaded");
 });
 
 test("counts the note and the anonymous user", async () => {
-  await send({ notes: "Met Maya", code: "ATX26", uid: USER });
-  await send({ notes: "Met Sam", code: "ATX26", uid: USER });
+  await send({ notes: "Met Maya", code: "TEST-CODE", uid: USER });
+  await send({ notes: "Met Sam", code: "TEST-CODE", uid: USER });
   assert.equal(redis.values["bb:notes"], 2);
   assert.equal(redis.sets["bb:users"].size, 1);
 });
@@ -89,7 +89,7 @@ test("does not count requests with a wrong access code", async () => {
 });
 
 test("counts the note but not the user when the device ID looks wrong", async () => {
-  await send({ notes: "Met Maya", code: "ATX26", uid: "<script>" });
+  await send({ notes: "Met Maya", code: "TEST-CODE", uid: "<script>" });
   assert.equal(redis.values["bb:notes"], 1);
   assert.equal(redis.sets["bb:users"], undefined);
 });

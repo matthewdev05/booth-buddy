@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeRes, fakeRedis, installFakeFetch, claudeReply } from "./helpers.js";
 
-process.env.ACCESS_CODE = "ATX26";
+process.env.ACCESS_CODE = "TEST-CODE";
 process.env.STATS_KEY = "test-stats-key";
 delete process.env.KV_REST_API_URL;
 delete process.env.KV_REST_API_TOKEN;
@@ -17,7 +17,7 @@ const { default: stats } = await import("../api/stats.js");
 test("organizing notes still works and never touches a database", async () => {
   const calls = installFakeFetch({ redis: fakeRedis(), aiReply: claudeReply('{"company":"NVIDIA"}') });
   const res = fakeRes();
-  await organize({ method: "POST", body: { notes: "Met someone", code: "ATX26", uid: "aaaaaaaa-0001" } }, res);
+  await organize({ method: "POST", body: { notes: "Met someone", code: "TEST-CODE", uid: "aaaaaaaa-0001" } }, res);
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.company, "NVIDIA");
   assert.equal(calls.redis, 0);
