@@ -228,8 +228,8 @@
     </header>
 
     <nav class="tabs" role="tablist" aria-label="Views">
-      <button class="tab" role="tab" id="tabPeople" aria-selected="true">People</button>
-      <button class="tab" role="tab" id="tabCompanies" aria-selected="false">Companies</button>
+      <button class="tab" role="tab" id="tabPeople" aria-selected="true" tabindex="0">People</button>
+      <button class="tab" role="tab" id="tabCompanies" aria-selected="false" aria-controls="companies" tabindex="-1">Companies</button>
     </nav>
 
     <section class="pad">
@@ -585,13 +585,32 @@
 
     function showView(view) {
       document.body.dataset.view = view;
-      document.getElementById("tabPeople").setAttribute("aria-selected", view === "people");
-      document.getElementById("tabCompanies").setAttribute("aria-selected", view === "companies");
+      for (const [id, name] of [["tabPeople", "people"], ["tabCompanies", "companies"]]) {
+        const tab = document.getElementById(id);
+        tab.setAttribute("aria-selected", view === name);
+        tab.tabIndex = view === name ? 0 : -1; // only the active tab is in the Tab order
+      }
       try { localStorage.setItem(VIEW_KEY, view); } catch {}
       if (view === "companies") renderCompanies();
     }
     document.getElementById("tabPeople").onclick = () => showView("people");
     document.getElementById("tabCompanies").onclick = () => showView("companies");
+
+    // Keyboard users: Left/Right (and Home/End) move between the tabs, like
+    // the standard tab pattern screen readers expect.
+    document.querySelector(".tabs").addEventListener("keydown", (e) => {
+      const views = ["people", "companies"];
+      const current = views.indexOf(document.body.dataset.view);
+      let next = null;
+      if (e.key === "ArrowRight") next = (current + 1) % views.length;
+      else if (e.key === "ArrowLeft") next = (current - 1 + views.length) % views.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = views.length - 1;
+      if (next === null) return;
+      e.preventDefault();
+      showView(views[next]);
+      document.getElementById(next === 0 ? "tabPeople" : "tabCompanies").focus();
+    });
 
     // Industry dropdown, in the same order as the list
     const industrySelect = document.getElementById("coIndustry");
