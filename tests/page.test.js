@@ -9,6 +9,10 @@ import vm from "node:vm";
 const root = new URL("../", import.meta.url);
 const html = readFileSync(new URL("index.html", root), "utf8");
 
+// Catches an access code typed straight into the code, like `code !== "ABC12"` or
+// `ACCESS_CODE = "ABC12"`. The real code only ever lives in Vercel's settings.
+const HARD_CODED_CODE = /(ACCESS_CODE|\bcode)\s*(=|===|!==|==|!=)\s*["'][A-Za-z0-9-]{3,}["']/;
+
 test("the page's own script has no syntax errors", () => {
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.ok(scripts.length > 0, "expected an inline <script>");
@@ -22,14 +26,14 @@ test("the page loads the company list and sends the access code and device ID", 
 
 test("the page never contains a real access code or API key", () => {
   assert.doesNotMatch(html, /sk-ant-/);
-  assert.doesNotMatch(html, /\bATX26\b/);
+  assert.doesNotMatch(html, HARD_CODED_CODE);
 });
 
 test("the server code never contains a real access code or API key", () => {
   for (const file of ["api/organize.js", "api/stats.js", "lib/redis.js"]) {
     const code = readFileSync(new URL(file, root), "utf8");
     assert.doesNotMatch(code, /sk-ant-/, file);
-    assert.doesNotMatch(code, /\bATX26\b/, file);
+    assert.doesNotMatch(code, HARD_CODED_CODE, file);
   }
 });
 
