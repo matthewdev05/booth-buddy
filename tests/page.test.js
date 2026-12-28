@@ -50,3 +50,10 @@ test("every company has the fields the page needs", () => {
     if (c.booth) assert.match(c.booth, /^[A-Z]?\d+[A-Z]?$/, `${c.name} has an odd booth number`);
   }
 });
+
+test("the tabs work from the keyboard", () => {
+  assert.match(html, /id="tabCompanies"[^>]*aria-controls="companies"/);
+  assert.match(html, /id="tabCompanies"[^>]*tabindex="-1"/);
+  assert.match(html, /e\.key === "ArrowRight"/);
+  assert.match(html, /e\.key === "ArrowLeft"/);
+});
