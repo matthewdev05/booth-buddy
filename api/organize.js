@@ -10,13 +10,20 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Use POST" });
   }
 
+  // Anything other than text (a number, a list, an object) would crash .trim()
+  // and show up as a confusing 500, so reject it clearly up front.
+  const { code: rawCode = "", notes: rawNotes = "" } = req.body || {};
+  if (typeof rawCode !== "string" || typeof rawNotes !== "string") {
+    return res.status(400).json({ error: "Code and notes must be text" });
+  }
+
   // Only people with the access code can use the AI (protects my API credit).
-  const code = (req.body?.code || "").trim().toUpperCase();
+  const code = rawCode.trim().toUpperCase();
   if (process.env.ACCESS_CODE && !sameSecret(code, process.env.ACCESS_CODE.trim().toUpperCase())) {
     return res.status(401).json({ error: "Wrong access code" });
   }
 
-  const notes = (req.body?.notes || "").trim();
+  const notes = rawNotes.trim();
   if (!notes) {
     return res.status(400).json({ error: "No notes sent" });
   }
