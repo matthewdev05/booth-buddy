@@ -116,3 +116,12 @@ test("shortens a LinkedIn note that is too long, at a word boundary", () => {
   assert.ok(c.linkedin.endsWith("…"));
   assert.ok(!c.linkedin.includes("  "));
 });
+
+test("rejects notes or code that aren't text with a clear 400", async () => {
+  installFakeFetch({ redis, aiReply: claudeReply("{}") });
+  for (const body of [{ notes: 42, code: "TEST-CODE" }, { notes: ["hi"], code: "TEST-CODE" }, { notes: "Met Maya", code: 123 }]) {
+    const res = await send(body);
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.error, "Code and notes must be text");
+  }
+});
