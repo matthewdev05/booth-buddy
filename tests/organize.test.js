@@ -96,7 +96,7 @@ test("counts the note but not the user when the device ID looks wrong", async ()
 
 test("returns 502 when the AI reply has broken JSON", async () => {
   installFakeFetch({ redis, aiReply: claudeReply('{"name": "Maya", "company": }') });
-  const res = await send({ notes: "Met Maya", code: "ATX26" });
+  const res = await send({ notes: "Met Maya", code: "TEST-CODE" });
   assert.equal(res.statusCode, 502);
   assert.equal(res.body.error, "AI reply wasn't valid JSON");
 });
