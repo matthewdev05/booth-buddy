@@ -65,3 +65,16 @@ test("uses Houston time for days (a 11:30 PM note counts for that day)", async (
   const res = await getStats("test-stats-key");
   assert.deepEqual(res.body.byDay, [{ day: "2026-11-03", users: 1, notes: 1 }]);
 });
+
+test("stats are never cached, even when the key is wrong", async () => {
+  const bad = await getStats("nope");
+  assert.equal(bad.headers["cache-control"], "no-store");
+  const good = await getStats("test-stats-key");
+  assert.equal(good.headers["cache-control"], "no-store");
+});
+
+test("stats only answer GET requests", async () => {
+  const res = fakeRes();
+  await stats({ method: "POST", query: { key: "test-stats-key" } }, res);
+  assert.equal(res.statusCode, 405);
+});

@@ -6,6 +6,11 @@ import { hasDatabase, redis, today } from "../lib/redis.js";
 import { sameSecret } from "../lib/secrets.js";
 
 export default async function handler(req, res) {
+  // These numbers are private: never let a browser or CDN keep a copy.
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method && req.method !== "GET") {
+    return res.status(405).json({ error: "Use GET" });
+  }
   if (!sameSecret(req.query?.key, process.env.STATS_KEY)) {
     return res.status(401).json({ error: "Not allowed" });
   }
