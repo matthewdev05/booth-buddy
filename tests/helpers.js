@@ -6,6 +6,8 @@ export function fakeRes() {
   return {
     statusCode: 0,
     body: null,
+    headers: {},
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
     status(code) { this.statusCode = code; return this; },
     json(body) { this.body = body; return this; },
   };
