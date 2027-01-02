@@ -28,6 +28,12 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "No notes sent" });
   }
 
+  // If the key was never added in Vercel, say so clearly instead of sending a
+  // request that is sure to fail and showing a vague "AI request failed".
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return res.status(500).json({ error: "The AI key is not set up on the server" });
+  }
+
   const prompt = `You help a college student organize quick voice notes taken right after talking to a recruiter at AfroTech 2026, a tech conference in Houston. The notes may be messy dictated speech, or a rough live transcript of the whole conversation that includes the student’s own words. Pull out the details about the person the student met.
 
 

@@ -9,6 +9,7 @@ import { fakeRes, fakeRedis, installFakeFetch, claudeReply } from "./helpers.js"
 process.env.ACCESS_CODE = "TEST-CODE";
 process.env.KV_REST_API_URL = "https://fake-redis";
 process.env.KV_REST_API_TOKEN = "test-token";
+process.env.ANTHROPIC_API_KEY = "fake-key-for-tests";
 const { default: organize, cleanContact } = await import("../api/organize.js");
 
 const GOOD_JSON = '{"name":"Maya","company":"Capital One","role":"Recruiter","points":["Apps open in January"],"next":"Connect on LinkedIn","linkedin":"Hi Maya, great meeting you at AfroTech!"}';
@@ -123,5 +124,18 @@ test("rejects notes or code that aren't text with a clear 400", async () => {
     const res = await send(body);
     assert.equal(res.statusCode, 400);
     assert.equal(res.body.error, "Code and notes must be text");
+  }
+});
+
+test("explains a missing AI key without calling the AI", async () => {
+  const saved = process.env.ANTHROPIC_API_KEY;
+  delete process.env.ANTHROPIC_API_KEY;
+  try {
+    const res = await send({ notes: "Met Maya", code: "TEST-CODE" });
+    assert.equal(res.statusCode, 500);
+    assert.match(res.body.error, /AI key/);
+    assert.equal(calls.ai, 0);
+  } finally {
+    process.env.ANTHROPIC_API_KEY = saved;
   }
 });

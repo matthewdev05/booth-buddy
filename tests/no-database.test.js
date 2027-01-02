@@ -7,6 +7,7 @@ import { fakeRes, fakeRedis, installFakeFetch, claudeReply } from "./helpers.js"
 
 process.env.ACCESS_CODE = "TEST-CODE";
 process.env.STATS_KEY = "test-stats-key";
+process.env.ANTHROPIC_API_KEY = "fake-key-for-tests";
 delete process.env.KV_REST_API_URL;
 delete process.env.KV_REST_API_TOKEN;
 delete process.env.UPSTASH_REDIS_REST_URL;
