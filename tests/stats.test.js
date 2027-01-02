@@ -9,6 +9,7 @@ process.env.ACCESS_CODE = "TEST-CODE";
 process.env.STATS_KEY = "test-stats-key";
 process.env.KV_REST_API_URL = "https://fake-redis";
 process.env.KV_REST_API_TOKEN = "test-token";
+process.env.ANTHROPIC_API_KEY = "fake-key-for-tests";
 const { default: stats } = await import("../api/stats.js");
 const { default: organize } = await import("../api/organize.js");
 
